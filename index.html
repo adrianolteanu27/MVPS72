@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MVPS Director Machine</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #181b30 0, #05060a 55%, #020308 100%);
+      color: #f5f5f5;
+    }
+
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 14px 28px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .app-title {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .app-subtitle {
+      font-size: 13px;
+      opacity: 0.78;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2af598;
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .toggle-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .card {
+      background: rgba(6, 8, 20, 0.96);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 12px 14px 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      opacity: 0.72;
+      margin-bottom: 8px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 150px;
+      flex: 1 1 0;
+    }
+
+    label {
+      font-size: 11px;
+      opacity: 0.82;
+    }
+
+    select,
+    textarea,
+    button,
+    input[type="text"] {
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    select,
+    input[type="text"] {
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(7, 9, 18, 0.96);
+      color: #f5f5f5;
+      outline: none;
+    }
+
+    select:focus,
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: #2af598;
+      box-shadow: 0 0 0 1px rgba(42, 245, 152, 0.55);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(5, 7, 15, 0.96);
+      color: #f5f5f5;
+      padding: 7px 8px;
+      outline: none;
+      line-height: 1.4;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .scene-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .scene-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      opacity: 0.82;
+    }
+
+    .scene-pills span {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .scene-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .scene-tab {
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(9, 11, 24, 0.96);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .scene-tab.active {
+      background: linear-gradient(135deg, #00c9ff 0%, #2af598 100%);
+      color: #020308;
+      border-color: transparent;
+      font-weight: 500;
+    }
+
+    .scene-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .scene-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .scene-meta-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 700px) {
+      .scene-meta-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .macro-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .macro-chip {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 2px 7px;
+      background: rgba(10, 12, 24, 0.96);
+      font-size: 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .macro-chip:hover {
+      background: rgba(16, 19, 35, 0.96);
+    }
+
+    .abc-column {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 160px;
+    }
+
+    .abc-column textarea {
+      min-height: 120px;
+      font-size: 12px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    button {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 5px 11px;
+      background: rgba(12, 15, 30, 0.96);
+      color: #f5f5f5;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    button.primary {
+      border-color: #2af598;
+      background: linear-gradient(135deg, #00c9ff 0%, #2af598 100%);
+      color: #020308;
+      font-weight: 500;
+    }
+
+    button.primary:hover {
+      filter: brightness(1.06);
+    }
+
+    button.secondary:hover {
+      background: rgba(18, 21, 40, 0.96);
+    }
+
+    .btn-sub {
+      font-size: 10px;
+      opacity: 0.8;
+    }
+
+    .output-textarea {
+      min-height: 200px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+    }
+
+    .footer-hint {
+      font-size: 11px;
+      opacity: 0.75;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div>
+        <div class="app-title">MVPS Director Machine</div>
+        <div class="app-subtitle">
+          Build 5-scene Meta-ready episodes with universe-specific beats and inline timing macros.
+        </div>
+      </div>
+      <div class="status-bar">
+        <div class="status-pill" id="status-pill">
+          <span class="status-dot"></span>
+          <span id="status-text">Status: Booting…</span>
+        </div>
+        <div class="toggle-group">
+          <label>
+            <input type="checkbox" id="toggle-icon-mode" />
+            Icon mode
+          </label>
+          <label>
+            <input type="checkbox" id="toggle-compact" />
+            Compact layout
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTEXT: Universe, preset, generator, output mode -->
+    <section class="card">
+      <div class="section-title">Episode Context</div>
+      <div class="row">
+        <div class="field-group">
+          <label for="universe-select">Universe</label>
+          <select id="universe-select"></select>
+        </div>
+        <div class="field-group">
+          <label for="preset-select">Scene preset</label>
+          <select id="preset-select"></select>
+        </div>
+        <div class="field-group">
+          <label for="generator-select">Generator</label>
+          <select id="generator-select"></select>
+        </div>
+        <div class="field-group">
+          <label for="output-mode-select">Output mode</label>
+          <select id="output-mode-select">
+            <option value="scene">Scene prompt</option>
+            <option value="episodeMulti">Episode: 5 prompts</option>
+            <option value="episodeSingle">Episode: 1 mega prompt</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISUAL PANEL -->
+    <section class="card">
+      <div class="section-title">Visual & Motion Locks</div>
+      <div class="row">
+        <div class="field-group">
+          <label for="visual-family-select">Visual family</label>
+          <select id="visual-family-select"></select>
+        </div>
+        <div class="field-group">
+          <label for="graphics-lock-select">Graphics lock</label>
+          <select id="graphics-lock-select"></select>
+        </div>
+        <div class="field-group">
+          <label for="visual-lock-text">Visual lock text (hero/environment continuity)</label>
+          <input type="text" id="visual-lock-text" placeholder="If empty, universe default lock text will be used." />
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div class="field-group">
+          <label for="motion-profile-select">Motion profile</label>
+          <select id="motion-profile-select"></select>
+        </div>
+        <div class="field-group">
+          <label for="energy-select">Energy</label>
+          <select id="energy-select"></select>
+        </div>
+        <div class="field-group">
+          <label for="duration-select">Duration</label>
+          <select id="duration-select"></select>
+        </div>
+        <div class="field-group">
+          <label for="lens-select">Lens</label>
+          <select id="lens-select"></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE BUILDER -->
+    <section class="card">
+      <div class="scene-header-row">
+        <div class="scene-pills">
+          <span id="scene-universe-pill">Universe: —</span>
+          <span id="scene-beat-pill">Beat: —</span>
+        </div>
+        <div class="scene-tabs" id="scene-tabs">
+          <button class="scene-tab active" data-scene-index="0">Scene 1</button>
+          <button class="scene-tab" data-scene-index="1">Scene 2</button>
+          <button class="scene-tab" data-scene-index="2">Scene 3</button>
+          <button class="scene-tab" data-scene-index="3">Scene 4</button>
+          <button class="scene-tab" data-scene-index="4">Scene 5</button>
+        </div>
+      </div>
+
+      <div class="scene-grid">
+        <!-- LEFT: Scene story & macros -->
+        <div>
+          <div class="scene-meta-row">
+            <div class="field-group">
+              <label for="scene-objective-input">Objective</label>
+              <input type="text" id="scene-objective-input" placeholder="Win the round, hold the bridge, reach the relic…" />
+            </div>
+            <div class="field-group">
+              <label for="scene-stakes-input">Stakes</label>
+              <input type="text" id="scene-stakes-input" placeholder="If they fail, what happens?" />
+            </div>
+            <div class="field-group">
+              <label for="scene-turn-input">Turn</label>
+              <input type="text" id="scene-turn-input" placeholder="Shift in control, power, information…" />
+            </div>
+            <div class="field-group">
+              <label for="scene-payoff-input">Payoff frame</label>
+              <input type="text" id="scene-payoff-input" placeholder="The money frame at the end of this scene." />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="scene-story-text">
+              Story & action for this beat (with inline timing macros)
+            </label>
+            <textarea
+              id="scene-story-text"
+              placeholder="The machine will auto-seed Scene 1 based on Universe + preset. You can edit freely, then use A/B/C to chain the episode."
+            ></textarea>
+          </div>
+
+          <div class="macro-bar">
+            <span style="font-size:11px;opacity:0.75;">Timing macros:</span>
+            <button class="macro-chip" data-macro="[slowly; 2.0s]">[slowly; 2.0s]</button>
+            <button class="macro-chip" data-macro="[probing; 1.6s]">[probing; 1.6s]</button>
+            <button class="macro-chip" data-macro="[burst; 0.8s]">[burst; 0.8s]</button>
+            <button class="macro-chip" data-macro="[hold; 1.0s]">[hold; 1.0s]</button>
+            <button class="macro-chip" data-macro="[angle; 1.2s]">[angle; 1.2s]</button>
+            <button class="macro-chip" data-macro="[reveal; 1.4s]">[reveal; 1.4s]</button>
+          </div>
+
+          <div class="controls-row">
+            <button class="secondary" id="btn-clear-scene">Clear scene</button>
+            <button class="secondary" id="btn-clear-episode">Clear episode</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: A/B/C suggestions & apply -->
+        <div>
+          <div class="row">
+            <div class="abc-column">
+              <label for="abc-a-text">A — Approach / Setup variants</label>
+              <textarea id="abc-a-text" readonly></textarea>
+            </div>
+            <div class="abc-column">
+              <label for="abc-b-text">B — Angle / Reposition variants</label>
+              <textarea id="abc-b-text" readonly></textarea>
+            </div>
+            <div class="abc-column">
+              <label for="abc-c-text">C — Rupture / Payoff variants</label>
+              <textarea id="abc-c-text" readonly></textarea>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <button class="secondary" id="btn-generate-abc">
+              Generate A/B/C
+            </button>
+            <button class="secondary" id="btn-apply-abc-a">
+              Apply A → next
+            </button>
+            <button class="secondary" id="btn-apply-abc-b">
+              Apply B → next
+            </button>
+            <button class="secondary" id="btn-apply-abc-c">
+              Apply C → next
+            </button>
+            <button class="primary" id="btn-auto-build-episode">
+              Auto-build 5-scene chain
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DNA PANEL -->
+    <section class="card">
+      <div class="section-title">Episode DNA (Character, World, Style, Camera)</div>
+      <div class="row">
+        <div class="field-group">
+          <label for="dna-character-input">Character DNA</label>
+          <input type="text" id="dna-character-input" placeholder="Protagonist silhouette, gear, personality tone…" />
+        </div>
+        <div class="field-group">
+          <label for="dna-world-input">World DNA</label>
+          <input type="text" id="dna-world-input" placeholder="Environment rules, gravity, threat flavour…" />
+        </div>
+        <div class="field-group">
+          <label for="dna-style-input">Style DNA</label>
+          <input type="text" id="dna-style-input" placeholder="Hyperreal, stylised, PS5, anime, etc." />
+        </div>
+        <div class="field-group">
+          <label for="dna-camera-input">Camera DNA</label>
+          <input type="text" id="dna-camera-input" placeholder="Preferred framing patterns, motion logic…" />
+        </div>
+      </div>
+    </section>
+
+    <!-- OUTPUT PANEL -->
+    <section class="card">
+      <div class="section-title">Output Builder</div>
+      <div class="row">
+        <div class="field-group">
+          <label for="output-textarea">Rendered prompt / Meta extend script</label>
+          <textarea id="output-textarea" class="output-textarea" readonly></textarea>
+        </div>
+      </div>
+      <div class="controls-row">
+        <button class="secondary" id="btn-build-scene">
+          Build current scene
+        </button>
+        <button class="secondary" id="btn-build-episode-multi">
+          Episode: 5 prompts
+        </button>
+        <button class="secondary" id="btn-build-episode-single">
+          Episode: single prompt
+        </button>
+        <button class="primary" id="btn-build-meta-extend">
+          Build Meta Extend script
+        </button>
+        <button class="secondary" id="btn-analysis">
+          Analysis
+        </button>
+      </div>
+      <div class="footer-hint">
+        <span>Use “Scene prompt” for single-clips, “Episode: 5 prompts” for 5×Meta calls, and “Meta Extend script” for the lock/extend pipeline.</span>
+        <span id="status-pill-mini"></span>
+      </div>
+    </section>
+  </div>
+
+  <!-- IMPORTANT: data.js (MVPS_DATA) must load before app.js -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
